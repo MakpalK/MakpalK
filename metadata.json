@@ -3,5 +3,6 @@
   "description": "An online platform for teachers to create, distribute, and grade summative assessments for students across various subjects. Features multi-language support (Kazakh, Russian, English) and PDF export of graded work.",
   "requestFramePermissions": [
     "camera"
-  ]
+  ],
+  "majorCapabilities": []
 }

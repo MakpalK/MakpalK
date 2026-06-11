@@ -33,9 +33,12 @@ const AssignmentCreator: React.FC<AssignmentCreatorProps> = ({ onBack, assignmen
   const [subject, setSubject] = useState(assignmentToEdit?.subject || '');
   const [objective, setObjective] = useState(assignmentToEdit?.objective || '');
   const [timeLimit, setTimeLimit] = useState(assignmentToEdit?.timeLimit || 15);
+  const [publishedToClassId, setPublishedToClassId] = useState<string | null>(assignmentToEdit?.publishedToClassId || null);
   const [questions, setQuestions] = useState<DraftQuestion[]>(
     assignmentToEdit?.questions.map(q => ({ ...q, tempId: q.id })) || []
   );
+
+  const teacherClasses = state.classes.filter(c => c.teacherId === state.currentUser?.id);
 
   // Modal state for table cell editing
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -110,6 +113,7 @@ const AssignmentCreator: React.FC<AssignmentCreatorProps> = ({ onBack, assignmen
             objective,
             timeLimit,
             questions: finalQuestions,
+            publishedToClassId,
         };
         dispatch({ type: 'UPDATE_ASSIGNMENT', payload: updatedAssignment });
         toast(t('assignmentUpdated'), 'success');
@@ -122,7 +126,7 @@ const AssignmentCreator: React.FC<AssignmentCreatorProps> = ({ onBack, assignmen
             objective,
             timeLimit,
             questions: finalQuestions,
-            publishedToClassId: null,
+            publishedToClassId,
         };
         dispatch({ type: 'CREATE_ASSIGNMENT', payload: newAssignment });
         toast(t('assignmentCreated'), 'success');
@@ -284,6 +288,19 @@ const AssignmentCreator: React.FC<AssignmentCreatorProps> = ({ onBack, assignmen
             <label className="block text-sm font-medium">{t('timeLimitMinutes')}</label>
             <select value={timeLimit} onChange={e => setTimeLimit(Number(e.target.value))} className="w-full p-2 border rounded-md dark:bg-slate-700 dark:border-slate-600">
                 {[...Array(16)].map((_, i) => <option key={i+5} value={i+5}>{i+5}</option>)}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium">{t('saveToFolder')}</label>
+            <select
+              value={publishedToClassId || ''}
+              onChange={e => setPublishedToClassId(e.target.value || null)}
+              className="w-full p-2 border rounded-md dark:bg-slate-700 dark:border-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">{t('folderUnpublished')}</option>
+              {teacherClasses.map(c => (
+                <option key={c.id} value={c.id}>{c.name}</option>
+              ))}
             </select>
           </div>
 
